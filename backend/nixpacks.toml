@@ -4,13 +4,10 @@ nixPkgs = ["python311", "gcc"]
 
 [phases.install]
 dependsOn = ["setup"]
-# We use --no-cache-dir to keep the image small
-# We install torch from the CPU-only URL first to ensure we don't get the huge GPU version
 cmds = [
     "python -m pip install --upgrade pip",
     "python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu",
-    "python -m pip install --no-cache-dir -r requirements.txt",
-    "python -m spacy download en_core_web_sm"
+    "python -m pip install --no-cache-dir -r requirements.txt"
 ]
 
 [start]
