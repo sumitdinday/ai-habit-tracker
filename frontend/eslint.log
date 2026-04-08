@@ -1,0 +1,172 @@
+
+> frontend@0.1.0 lint
+> eslint
+
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/dashboard/page.tsx
+    3:31  warning  'useRef' is defined but never used        @typescript-eslint/no-unused-vars
+   36:62  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  103:36  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  163:20  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  164:23  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  165:30  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  227:57  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  281:73  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  323:70  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  332:64  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/login/page.tsx
+  473:26  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/login/page.tsx:473:26
+  471 |         {Array.from({ length: 18 }).map((_, i) => (
+  472 |           <div key={i} className="p" style={{
+> 473 |             left: `${5 + Math.random() * 90}%`,
+      |                          ^^^^^^^^^^^^^ Cannot call impure function
+  474 |             width: `${2 + Math.random() * 2.5}px`,
+  475 |             height: `${2 + Math.random() * 2.5}px`,
+  476 |             opacity: 0.15 + Math.random() * 0.3,                   react-hooks/purity
+  474:27  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/login/page.tsx:474:27
+  472 |           <div key={i} className="p" style={{
+  473 |             left: `${5 + Math.random() * 90}%`,
+> 474 |             width: `${2 + Math.random() * 2.5}px`,
+      |                           ^^^^^^^^^^^^^ Cannot call impure function
+  475 |             height: `${2 + Math.random() * 2.5}px`,
+  476 |             opacity: 0.15 + Math.random() * 0.3,
+  477 |             animationDuration: `${7 + Math.random() * 7}s`,          react-hooks/purity
+  475:28  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/login/page.tsx:475:28
+  473 |             left: `${5 + Math.random() * 90}%`,
+  474 |             width: `${2 + Math.random() * 2.5}px`,
+> 475 |             height: `${2 + Math.random() * 2.5}px`,
+      |                            ^^^^^^^^^^^^^ Cannot call impure function
+  476 |             opacity: 0.15 + Math.random() * 0.3,
+  477 |             animationDuration: `${7 + Math.random() * 7}s`,
+  478 |             animationDelay: `${Math.random() * 9}s`,  react-hooks/purity
+  476:29  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/login/page.tsx:476:29
+  474 |             width: `${2 + Math.random() * 2.5}px`,
+  475 |             height: `${2 + Math.random() * 2.5}px`,
+> 476 |             opacity: 0.15 + Math.random() * 0.3,
+      |                             ^^^^^^^^^^^^^ Cannot call impure function
+  477 |             animationDuration: `${7 + Math.random() * 7}s`,
+  478 |             animationDelay: `${Math.random() * 9}s`,
+  479 |           }} />                                 react-hooks/purity
+  477:39  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/login/page.tsx:477:39
+  475 |             height: `${2 + Math.random() * 2.5}px`,
+  476 |             opacity: 0.15 + Math.random() * 0.3,
+> 477 |             animationDuration: `${7 + Math.random() * 7}s`,
+      |                                       ^^^^^^^^^^^^^ Cannot call impure function
+  478 |             animationDelay: `${Math.random() * 9}s`,
+  479 |           }} />
+  480 |         ))}                                                              react-hooks/purity
+  478:32  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/login/page.tsx:478:32
+  476 |             opacity: 0.15 + Math.random() * 0.3,
+  477 |             animationDuration: `${7 + Math.random() * 7}s`,
+> 478 |             animationDelay: `${Math.random() * 9}s`,
+      |                                ^^^^^^^^^^^^^ Cannot call impure function
+  479 |           }} />
+  480 |         ))}
+  481 |       </div>                                                                                                            react-hooks/purity
+  496:25  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         @typescript-eslint/no-explicit-any
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/page.tsx
+   12:20  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/page.tsx:12:20
+  10 |       {Array.from({ length: 20 }).map((_, i) => (
+  11 |         <div key={i} className="particle" style={{
+> 12 |           left: `${Math.random() * 100}%`,
+     |                    ^^^^^^^^^^^^^ Cannot call impure function
+  13 |           animationDelay: `${Math.random() * 8}s`,
+  14 |           animationDuration: `${6 + Math.random() * 6}s`,
+  15 |           width: `${2 + Math.random() * 3}px`,            react-hooks/purity
+   13:30  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/page.tsx:13:30
+  11 |         <div key={i} className="particle" style={{
+  12 |           left: `${Math.random() * 100}%`,
+> 13 |           animationDelay: `${Math.random() * 8}s`,
+     |                              ^^^^^^^^^^^^^ Cannot call impure function
+  14 |           animationDuration: `${6 + Math.random() * 6}s`,
+  15 |           width: `${2 + Math.random() * 3}px`,
+  16 |           height: `${2 + Math.random() * 3}px`,    react-hooks/purity
+   14:37  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/page.tsx:14:37
+  12 |           left: `${Math.random() * 100}%`,
+  13 |           animationDelay: `${Math.random() * 8}s`,
+> 14 |           animationDuration: `${6 + Math.random() * 6}s`,
+     |                                     ^^^^^^^^^^^^^ Cannot call impure function
+  15 |           width: `${2 + Math.random() * 3}px`,
+  16 |           height: `${2 + Math.random() * 3}px`,
+  17 |           opacity: 0.2 + Math.random() * 0.4,  react-hooks/purity
+   15:25  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/page.tsx:15:25
+  13 |           animationDelay: `${Math.random() * 8}s`,
+  14 |           animationDuration: `${6 + Math.random() * 6}s`,
+> 15 |           width: `${2 + Math.random() * 3}px`,
+     |                         ^^^^^^^^^^^^^ Cannot call impure function
+  16 |           height: `${2 + Math.random() * 3}px`,
+  17 |           opacity: 0.2 + Math.random() * 0.4,
+  18 |         }} />                                           react-hooks/purity
+   16:26  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/page.tsx:16:26
+  14 |           animationDuration: `${6 + Math.random() * 6}s`,
+  15 |           width: `${2 + Math.random() * 3}px`,
+> 16 |           height: `${2 + Math.random() * 3}px`,
+     |                          ^^^^^^^^^^^^^ Cannot call impure function
+  17 |           opacity: 0.2 + Math.random() * 0.4,
+  18 |         }} />
+  19 |       ))}                                                                                   react-hooks/purity
+   17:26  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/Users/pc/Developer/ai-habit-tracker/frontend/app/page.tsx:17:26
+  15 |           width: `${2 + Math.random() * 3}px`,
+  16 |           height: `${2 + Math.random() * 3}px`,
+> 17 |           opacity: 0.2 + Math.random() * 0.4,
+     |                          ^^^^^^^^^^^^^ Cannot call impure function
+  18 |         }} />
+  19 |       ))}
+  20 |     </div>                                                                                                                                  react-hooks/purity
+   65:40  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+   93:19  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  572:41  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react/no-unescaped-entities
+  611:51  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react/no-unescaped-entities
+
+✖ 27 problems (26 errors, 1 warning)
+
