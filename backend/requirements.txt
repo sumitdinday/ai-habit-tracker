@@ -1,4 +1,5 @@
 fastapi
 uvicorn
-pydantic
-python-dotenv
+pymongo
+passlib[bcrypt]
+python-jose[cryptography]
