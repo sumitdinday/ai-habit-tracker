@@ -1,10 +1,11 @@
+import os
 from passlib.context import CryptContext
 from jose import jwt
 from datetime import datetime, timedelta
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-SECRET_KEY = "secret123"
+SECRET_KEY = os.environ.get("SECRET_KEY", "secret123")
 ALGORITHM = "HS256"
 
 

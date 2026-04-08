@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
+import API_BASE from "../config";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -41,7 +42,7 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      const res = await axios.post("http://127.0.0.1:8001/login", { username, password });
+      const res = await axios.post(`${API_BASE}/login`, { username, password });
       localStorage.setItem("token", res.data.access_token);
       setSuccess(true);
       setTimeout(() => { window.location.href = "/dashboard"; }, 900);

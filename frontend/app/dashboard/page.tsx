@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import API_BASE from "../config";
 import { Bar, Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -177,7 +178,7 @@ export default function Dashboard() {
     const token = localStorage.getItem("token");
     if (!token) { window.location.href = "/login"; return; }
 
-    axios.get("http://127.0.0.1:8001/dashboard", {
+    axios.get(`${API_BASE}/dashboard`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {
@@ -209,7 +210,7 @@ export default function Dashboard() {
     if (!token) return;
     setDeletingId(entryId);
     try {
-      await axios.delete(`http://127.0.0.1:8001/entry/${entryId}`, {
+      await axios.delete(`${API_BASE}/entry/${entryId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchData();
@@ -231,7 +232,7 @@ export default function Dashboard() {
     if (!token) return;
     setEditLoading(true);
     try {
-      await axios.put(`http://127.0.0.1:8001/entry/${editingId}`, { text: editText, mood: editMood }, {
+      await axios.put(`${API_BASE}/entry/${editingId}`, { text: editText, mood: editMood }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setEditingId(null);
@@ -260,7 +261,7 @@ export default function Dashboard() {
           <div style={{ fontSize: "48px", marginBottom: "16px" }}>😵</div>
           <p style={{ color: "#f87171", fontSize: "16px", marginBottom: "8px" }}>{error}</p>
           <p style={{ color: "rgba(226,232,240,0.45)", fontSize: "13px", fontFamily: "'Syne', sans-serif" }}>
-            Make sure the backend is running on port 8001
+            Make sure the backend server is running
           </p>
           <button
             style={{

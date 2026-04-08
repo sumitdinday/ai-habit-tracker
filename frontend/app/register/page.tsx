@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
+import API_BASE from "../config";
 
 export default function Register() {
   const [username, setUsername] = useState("");
@@ -78,7 +79,7 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      await axios.post("http://127.0.0.1:8001/register", { username, password });
+      await axios.post(`${API_BASE}/register`, { username, password });
       setSuccess(true);
       setTimeout(() => { window.location.href = "/login"; }, 1500);
     } catch (err: unknown) {

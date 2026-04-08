@@ -1,11 +1,26 @@
 import re
 import os
-import spacy
-from transformers import pipeline
+import logging
 
-# Load models once at startup
-nlp = spacy.load("en_core_web_sm")
-_sentiment_pipeline = pipeline("sentiment-analysis")
+logger = logging.getLogger(__name__)
+
+# Load spaCy model — graceful fallback
+try:
+    import spacy
+    nlp = spacy.load("en_core_web_sm")
+    logger.info("✅ spaCy model loaded")
+except Exception as e:
+    logger.warning(f"⚠️ spaCy load failed: {e} — using regex fallback")
+    nlp = None
+
+# Load sentiment pipeline — graceful fallback
+_sentiment_pipeline = None
+try:
+    from transformers import pipeline
+    _sentiment_pipeline = pipeline("sentiment-analysis")
+    logger.info("✅ Sentiment pipeline loaded")
+except Exception as e:
+    logger.warning(f"⚠️ Transformers load failed: {e} — using fallback sentiment")
 
 # OpenAI client — optional, gracefully handles missing API key
 _openai_client = None
@@ -28,7 +43,6 @@ _SLEEP_LEMMAS = {"sleep", "nap", "rest", "slept"}
 
 def extract_habits(text: str) -> dict:
     """Extract habit signals and sentiment from free-form text."""
-    doc = nlp(text)
     text_lower = text.lower()
 
     result = {
@@ -41,39 +55,76 @@ def extract_habits(text: str) -> dict:
         "meditation": False,
     }
 
-    for token in doc:
-        lemma = token.lemma_.lower()
-        if lemma in _STUDY_LEMMAS:
-            result["study"] = True
-        if lemma in _EXERCISE_LEMMAS:
-            result["exercise"] = True
-        if lemma in _SLEEP_LEMMAS:
-            result["sleep"] = True
-        if lemma in {"water", "hydrat"}:
+    if nlp is not None:
+        # Use spaCy NLP pipeline
+        doc = nlp(text)
+        for token in doc:
+            lemma = token.lemma_.lower()
+            if lemma in _STUDY_LEMMAS:
+                result["study"] = True
+            if lemma in _EXERCISE_LEMMAS:
+                result["exercise"] = True
+            if lemma in _SLEEP_LEMMAS:
+                result["sleep"] = True
+            if lemma in {"water", "hydrat"}:
+                result["water"] = True
+            if lemma in {"meditat", "mindful", "breathe"}:
+                result["meditation"] = True
+
+        # Extract study hours from NER or fallback regex
+        hours_found = False
+        for ent in doc.ents:
+            if ent.label_ in ("TIME", "QUANTITY") and not hours_found:
+                m = re.search(r"\d+", ent.text)
+                if m:
+                    result["study_hours"] = int(m.group())
+                    hours_found = True
+
+        if not hours_found:
+            m = re.search(r"(\d+)\s*(?:hour|hours|hr|hrs)", text_lower)
+            if m:
+                result["study_hours"] = int(m.group(1))
+    else:
+        # Regex-only fallback when spaCy is unavailable
+        for keyword in _STUDY_LEMMAS:
+            if keyword in text_lower:
+                result["study"] = True
+                break
+        for keyword in _EXERCISE_LEMMAS:
+            if keyword in text_lower:
+                result["exercise"] = True
+                break
+        for keyword in _SLEEP_LEMMAS:
+            if keyword in text_lower:
+                result["sleep"] = True
+                break
+        if "water" in text_lower or "hydrat" in text_lower:
             result["water"] = True
-        if lemma in {"meditat", "mindful", "breathe"}:
+        if "meditat" in text_lower or "mindful" in text_lower or "breathe" in text_lower:
             result["meditation"] = True
 
-    # Extract study hours from NER or fallback regex
-    hours_found = False
-    for ent in doc.ents:
-        if ent.label_ in ("TIME", "QUANTITY") and not hours_found:
-            m = re.search(r"\d+", ent.text)
-            if m:
-                result["study_hours"] = int(m.group())
-                hours_found = True
-
-    if not hours_found:
         m = re.search(r"(\d+)\s*(?:hour|hours|hr|hrs)", text_lower)
         if m:
             result["study_hours"] = int(m.group(1))
 
     # Sentiment analysis
-    try:
-        sentiment = _sentiment_pipeline(text[:512])[0]
-        result["sentiment"] = sentiment["label"]  # POSITIVE / NEGATIVE
-    except Exception:
-        result["sentiment"] = "NEUTRAL"
+    if _sentiment_pipeline is not None:
+        try:
+            sentiment = _sentiment_pipeline(text[:512])[0]
+            result["sentiment"] = sentiment["label"]  # POSITIVE / NEGATIVE
+        except Exception:
+            result["sentiment"] = "NEUTRAL"
+    else:
+        # Simple keyword-based sentiment fallback
+        positive_words = {"great", "good", "amazing", "happy", "productive", "excellent", "wonderful", "fantastic"}
+        negative_words = {"bad", "tired", "stressed", "awful", "terrible", "lazy", "exhausted", "sad"}
+        words = set(text_lower.split())
+        pos = len(words & positive_words)
+        neg = len(words & negative_words)
+        if pos > neg:
+            result["sentiment"] = "POSITIVE"
+        elif neg > pos:
+            result["sentiment"] = "NEGATIVE"
 
     return result
 

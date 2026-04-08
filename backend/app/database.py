@@ -1,7 +1,10 @@
+import os
 from pymongo import MongoClient
 
-# MongoDB connection
-client = MongoClient("mongodb://localhost:27017")
+# MongoDB connection — uses environment variable, falls back to local
+MONGO_URL = os.environ.get("MONGO_URL") or os.environ.get("MONGODB_URI") or "mongodb://localhost:27017"
+
+client = MongoClient(MONGO_URL)
 
 db = client["habit_tracker"]
 

@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import axios from "axios";
+import API_BASE from "./config";
 
 // Animated particle background
 function ParticleField() {
@@ -164,7 +165,7 @@ export default function Home() {
     const token = localStorage.getItem("token");
     if (!token) return;
     try {
-      const res = await axios.get("http://127.0.0.1:8001/profile", {
+      const res = await axios.get(`${API_BASE}/profile`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUserData(res.data);
@@ -212,7 +213,7 @@ export default function Home() {
     setMounted(true);
     const token = localStorage.getItem("token");
     if (!token) { window.location.href = "/login"; return; }
-    axios.get("http://127.0.0.1:8001/quote").then(res => setQuote(res.data)).catch(() => {});
+    axios.get(`${API_BASE}/quote`).then(res => setQuote(res.data)).catch(() => {});
     fetchProfile();
   }, []);
 
@@ -243,7 +244,7 @@ export default function Home() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await axios.post("http://127.0.0.1:8001/analyze", { text: habitVal, mood: selectedMood }, {
+      const res = await axios.post(`${API_BASE}/analyze`, { text: habitVal, mood: selectedMood }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setResult(res.data);
@@ -269,7 +270,7 @@ export default function Home() {
     setChatLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.post("http://127.0.0.1:8001/chat", { message: userMsg }, {
+      const res = await axios.post(`${API_BASE}/chat`, { message: userMsg }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setChatMessages(prev => [...prev, { role: "bot", text: res.data.reply }]);
@@ -287,7 +288,7 @@ export default function Home() {
     setError(""); setLoading(true); setResult(null);
 
     try {
-      const res = await axios.post("http://127.0.0.1:8001/analyze", { text, mood: selectedMood }, {
+      const res = await axios.post(`${API_BASE}/analyze`, { text, mood: selectedMood }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setResult(res.data);

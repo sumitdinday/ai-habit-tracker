@@ -1,3 +1,4 @@
+import os
 import logging
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,10 +11,11 @@ from collections import defaultdict
 # ✅ CREATE APP
 app = FastAPI()
 
-# ✅ CORS
+# ✅ CORS — allow your Vercel frontend
+ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -25,7 +27,7 @@ from app.auth import hash_password, verify_password, create_access_token
 from app.database import collection, users_collection
 
 # ✅ JWT CONFIG
-SECRET_KEY = "secret123"
+SECRET_KEY = os.environ.get("SECRET_KEY", "secret123")
 ALGORITHM = "HS256"
 
 security = HTTPBearer()
