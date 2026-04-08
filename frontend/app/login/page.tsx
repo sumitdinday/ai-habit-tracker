@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import API_BASE from "../config";
+import { GoogleLogin } from "@react-oauth/google";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -57,6 +58,26 @@ export default function Login() {
       }
       setLoading(false);
     }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.post(`${API_BASE}/auth/google`, {
+        token: credentialResponse.credential,
+      });
+      localStorage.setItem("token", res.data.access_token);
+      setSuccess(true);
+      setTimeout(() => { window.location.href = "/dashboard"; }, 900);
+    } catch (err: unknown) {
+      setError("Google Login failed. Please try again.");
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    setError("Google Login was unsuccessful.");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -770,6 +791,21 @@ export default function Login() {
               "Sign In →"
             )}
           </button>
+
+          <div style={{ margin: "20px 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ height: "1px", background: "rgba(255,255,255,0.1)", flex: 1 }} />
+            <span style={{ margin: "0 10px", color: "rgba(255,255,255,0.3)", fontSize: "14px" }}>or continue with</span>
+            <div style={{ height: "1px", background: "rgba(255,255,255,0.1)", flex: 1 }} />
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "20px" }}>
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={handleGoogleError}
+              theme="filled_black"
+              shape="pill"
+            />
+          </div>
 
           {/* Security indicator */}
           <div className="security-row">

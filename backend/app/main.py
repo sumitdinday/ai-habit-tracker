@@ -7,7 +7,8 @@ from jose import JWTError, jwt
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from bson import ObjectId
 from collections import defaultdict
-
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
 # ✅ CREATE APP
 app = FastAPI()
 
@@ -192,6 +193,65 @@ def login(data: dict):
         "access_token": token,
         "token_type": "bearer"
     }
+
+# =========================
+# 🇬 GOOGLE LOGIN
+# =========================
+@app.post("/auth/google")
+def google_login(data: dict):
+    token = data.get("token")
+    if not token:
+        raise HTTPException(status_code=400, detail="Missing Google token")
+    
+    client_id = os.environ.get("GOOGLE_CLIENT_ID")
+    if not client_id:
+        print("⚠️ Warning: GOOGLE_CLIENT_ID is not set on the server")
+        
+    try:
+        # Verify the token with Google
+        id_info = id_token.verify_oauth2_token(token, google_requests.Request(), client_id)
+        
+        # Get user info
+        email = id_info.get("email")
+        name = id_info.get("name")
+        sub = id_info.get("sub") # Google's unique ID
+        
+        if not email:
+            raise HTTPException(status_code=400, detail="Google token did not contain an email")
+            
+        # Treat email as username, or construct a username
+        username = email.split("@")[0]
+        
+        # Check if user exists
+        user = users_collection.find_one({ "$or": [{"email": email}, {"username": username}] })
+        
+        if not user:
+            # Create a new user account linked to Google
+            users_collection.insert_one({
+                "username": username,
+                "email": email,
+                "google_id": sub,
+                "name": name,
+                # Random strong password since they use Google
+                "password": hash_password(os.urandom(24).hex()), 
+                "xp": 0,
+                "level": 1,
+                "badges": [],
+                "goals": ["Build a better routine"],
+                "created_at": datetime.now()
+            })
+            
+        # Issue our own JWT token (just like the regular login)
+        access_token = create_access_token({"sub": username})
+        
+        return {
+            "access_token": access_token,
+            "token_type": "bearer"
+        }
+        
+    except ValueError as e:
+        print("🔥 GOOGLE AUTH ERROR:", e)
+        raise HTTPException(status_code=401, detail=f"Invalid Google token")
 
 # =========================
 # 🧠 ANALYZE (WITH SCORE + TIMESTAMP)

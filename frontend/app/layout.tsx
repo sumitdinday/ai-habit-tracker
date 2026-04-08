@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   keywords: ["habit tracker", "AI", "productivity", "daily habits", "streak"],
 };
 
+import GoogleProvider from "./GoogleProvider";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,7 +31,11 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body style={{ margin: 0, padding: 0, minHeight: "100vh" }}>{children}</body>
+      <body style={{ margin: 0, padding: 0, minHeight: "100vh" }}>
+        <GoogleProvider>
+          {children}
+        </GoogleProvider>
+      </body>
     </html>
   );
 }
