@@ -11,11 +11,10 @@ from collections import defaultdict
 # ✅ CREATE APP
 app = FastAPI()
 
-# ✅ CORS — allow your Vercel frontend
-ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
+# ✅ CORS — allow all origins for production stability
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
