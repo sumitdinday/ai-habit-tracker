@@ -1,13 +1,15 @@
-# Nixpacks configuration for Python
+# Nixpacks configuration for Python (Optimized for Size)
 [phases.setup]
 nixPkgs = ["python311", "gcc"]
 
 [phases.install]
 dependsOn = ["setup"]
-# We use python -m pip to ensure we use the correct environment
+# We use --no-cache-dir to keep the image small
+# We install torch from the CPU-only URL first to ensure we don't get the huge GPU version
 cmds = [
     "python -m pip install --upgrade pip",
-    "python -m pip install -r requirements.txt",
+    "python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu",
+    "python -m pip install --no-cache-dir -r requirements.txt",
     "python -m spacy download en_core_web_sm"
 ]
 
