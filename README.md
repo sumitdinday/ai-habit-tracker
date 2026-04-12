@@ -1,15 +1,12 @@
 <<<<<<< HEAD
 # ai-habit-tracker
-http://localhost:3000
 AI-based habit tracker using NLP to convert natural language into structured insights and analytics
-=======
-# 🚀 AI Habit Tracker
-
+==
 Full-stack AI habit tracking app using FastAPI + Next.js + MongoDB.
 
 ---
 
-## 🔥 Features
+## Features
 
 - Natural language habit logging
 - AI-based insights (OpenAI)
