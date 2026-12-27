@@ -541,31 +541,21 @@ def dashboard(user: str = Depends(get_current_user)):
         "goals": user_info.get("goals", ["Build a routine"])
     }
 
-    # 🔥 STREAK
+    # 🔥 STREAK — one qualifying study day counts once, regardless of log order.
+    study_dates = {
+        entry.get("date")
+        for entry in data
+        if entry.get("analysis", {}).get("study")
+    }
+    # Keep yesterday's streak active until today ends, giving the user time to study.
+    current_day = today
+    if current_day.isoformat() not in study_dates:
+        current_day -= timedelta(days=1)
+
     streak = 0
-    sorted_data = sorted(data, key=lambda x: x.get("date", ""), reverse=True)
-
-    prev_date = None
-
-    for entry in sorted_data:
-        if not entry.get("analysis", {}).get("study"):
-            break
-
-        date_str = entry.get("date", "")
-        if not date_str:
-            break
-
-        current_date = datetime.strptime(date_str, "%Y-%m-%d")
-
-        if prev_date is None:
-            streak += 1
-        else:
-            if (prev_date - current_date).days == 1:
-                streak += 1
-            else:
-                break
-
-        prev_date = current_date
+    while current_day.isoformat() in study_dates:
+        streak += 1
+        current_day -= timedelta(days=1)
 
     # 📝 AI WEEKLY REPORT (Intelligent & Contextual)
     weekly_report = ""

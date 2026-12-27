@@ -35,6 +35,20 @@ The backend uses the `habit_tracker` database. Change `MONGO_URL` to your own da
 
 Open [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs) for the interactive API documentation.
 
+### Dashboard streak regression tests
+
+From the backend directory with the virtual environment active:
+
+```bash
+pip install httpx requests
+python -m unittest discover -s tests -v
+```
+
+These tests send requests to the actual dashboard route using synthetic logs
+and mocked external services; no running MongoDB or AI API key is required.
+The study streak counts distinct consecutive study dates, remains active
+when the most recent qualifying day is yesterday, and resets after a missed day.
+
 ### Frontend
 
 In a separate terminal, from the repository root:
