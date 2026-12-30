@@ -2,7 +2,7 @@ services:
   - type: web
     name: habit-tracker-backend
     env: python
-    buildCommand: "pip install -r backend/requirements.txt && python -m spacy download en_core_web_sm"
+    buildCommand: "pip install -r backend/requirements-railway.txt && python -m spacy download en_core_web_sm"
     startCommand: "cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: MONGO_URL

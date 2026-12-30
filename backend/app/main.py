@@ -14,23 +14,21 @@ from google.auth.transport import requests as google_requests
 # ✅ CREATE APP
 app = FastAPI()
 
-# ✅ CORS — allow all origins for production stability
+# Configure the exact frontend origin on the dedicated Vercel backend.
+from app.settings import allowed_origins, strict_deployment
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=allowed_origins(),
+    allow_credentials=not strict_deployment(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # ✅ IMPORTS
 from app.services.nlp_service import extract_habits, generate_insights, calculate_score
-from app.auth import hash_password, verify_password, create_access_token
+from app.auth import hash_password, verify_password, create_access_token, SECRET_KEY, ALGORITHM
 from app.database import collection, users_collection
-
-# ✅ JWT CONFIG
-SECRET_KEY = os.environ.get("SECRET_KEY", "secret123")
-ALGORITHM = "HS256"
 
 security = HTTPBearer()
 

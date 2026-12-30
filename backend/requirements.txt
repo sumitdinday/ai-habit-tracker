@@ -1,12 +1,10 @@
+# Lean runtime for the separate Vercel FastAPI project.
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
 pymongo==4.8.0
 bcrypt==4.0.1
 passlib[bcrypt]==1.7.4
 python-jose[cryptography]==3.3.0
-spacy==3.7.6
-transformers==4.44.2
-openai==1.45.0
 python-dotenv==1.0.1
-https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1-py3-none-any.whl
 google-auth==2.35.0
+requests>=2.32,<3

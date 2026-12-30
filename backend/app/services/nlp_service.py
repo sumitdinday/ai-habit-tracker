@@ -4,8 +4,12 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Load spaCy model — graceful fallback
+# Load spaCy model — graceful fallback. Vercel uses the lightweight path.
+_lightweight = (os.environ.get("HABIT_LIGHTWEIGHT_NLP") == "1"
+                or os.environ.get("VERCEL") == "1")
 try:
+    if _lightweight:
+        raise ImportError("lightweight deployment")
     import spacy
     nlp = spacy.load("en_core_web_sm")
     logger.info("✅ spaCy model loaded")
@@ -16,6 +20,8 @@ except Exception as e:
 # Load sentiment pipeline — graceful fallback
 _sentiment_pipeline = None
 try:
+    if _lightweight:
+        raise ImportError("lightweight deployment")
     from transformers import pipeline
     _sentiment_pipeline = pipeline("sentiment-analysis")
     logger.info("✅ Sentiment pipeline loaded")
@@ -26,7 +32,7 @@ except Exception as e:
 _openai_client = None
 try:
     api_key = os.environ.get("OPENAI_API_KEY")
-    if api_key and api_key != "your_openai_api_key_here":
+    if not _lightweight and api_key and api_key != "your_openai_api_key_here":
         from openai import OpenAI
         _openai_client = OpenAI(api_key=api_key)
         print("✅ OpenAI client initialized")
@@ -85,27 +91,25 @@ def extract_habits(text: str) -> dict:
             if m:
                 result["study_hours"] = int(m.group(1))
     else:
-        # Regex-only fallback when spaCy is unavailable
-        for keyword in _STUDY_LEMMAS:
-            if keyword in text_lower:
-                result["study"] = True
-                break
-        for keyword in _EXERCISE_LEMMAS:
-            if keyword in text_lower:
-                result["exercise"] = True
-                break
-        for keyword in _SLEEP_LEMMAS:
-            if keyword in text_lower:
-                result["sleep"] = True
-                break
-        if "water" in text_lower or "hydrat" in text_lower:
-            result["water"] = True
-        if "meditat" in text_lower or "mindful" in text_lower or "breathe" in text_lower:
-            result["meditation"] = True
+        # Recognize common English inflections without a model or network access.
+        study = r"\b(?:stud(?:y|ies|ied|ying)|learn(?:s|ed|t|ing)?|read(?:s|ing)?|revis(?:e|es|ed|ing)|research(?:es|ed|ing)?|practi[cs](?:e|es|ed|ing)|review(?:s|ed|ing)?)\b"
+        patterns = {
+            "study": study,
+            "exercise": r"\b(?:exercis(?:e|es|ed|ing)|workouts?|work(?:ed|ing)?\s+out|run(?:s|ning)?|ran|gyms?|train(?:s|ed|ing)?|walk(?:s|ed|ing)?|jog(?:s|ged|ging)?|swim(?:s|ming)?|swam|cycl(?:e|es|ed|ing)|yoga)\b",
+            "sleep": r"\b(?:sleep(?:s|ing)?|slept|nap(?:s|ped|ping)?|rest(?:s|ed|ing)?)\b",
+            "water": r"\b(?:water|hydrat\w*)\b",
+            "meditation": r"\b(?:meditat\w*|mindful\w*|breath\w*)\b",
+        }
+        for habit, pattern in patterns.items():
+            result[habit] = bool(re.search(pattern, text_lower))
 
-        m = re.search(r"(\d+)\s*(?:hour|hours|hr|hrs)", text_lower)
-        if m:
-            result["study_hours"] = int(m.group(1))
+        # Only attribute hours to study, not e.g. a preceding eight-hour sleep.
+        for clause in re.split(r"[,;.!?\n]|\b(?:and|then|but)\b", text_lower):
+            if re.search(study, clause):
+                m = re.search(r"\b(\d+)\s*(?:hours?|hrs?)\b", clause)
+                if m:
+                    result["study_hours"] = int(m.group(1))
+                    break
 
     # Sentiment analysis
     if _sentiment_pipeline is not None:
@@ -118,7 +122,7 @@ def extract_habits(text: str) -> dict:
         # Simple keyword-based sentiment fallback
         positive_words = {"great", "good", "amazing", "happy", "productive", "excellent", "wonderful", "fantastic"}
         negative_words = {"bad", "tired", "stressed", "awful", "terrible", "lazy", "exhausted", "sad"}
-        words = set(text_lower.split())
+        words = set(re.findall(r"\b[a-z]+\b", text_lower))
         pos = len(words & positive_words)
         neg = len(words & negative_words)
         if pos > neg:
