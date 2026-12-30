@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import axios from "axios";
-import API_BASE from "../config";
-import { GoogleLogin } from "@react-oauth/google";
+import { GOOGLE_SIGN_IN_ENABLED } from "../config";
+import { authRequest, requireAccessToken, authErrorMessage } from "../auth-client";
+import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -43,35 +43,31 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      const res = await axios.post(`${API_BASE}/login`, { username, password });
-      localStorage.setItem("token", res.data.access_token);
+      const data = await authRequest("/login", { username, password });
+      localStorage.setItem("token", requireAccessToken(data));
       setSuccess(true);
       setTimeout(() => { window.location.href = "/dashboard"; }, 900);
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { status?: number; data?: { detail?: string } } };
-      if (axiosErr.response?.status === 401) {
-        setError("Invalid username or password.");
-      } else if (axiosErr.response?.data?.detail) {
-        setError(axiosErr.response.data.detail);
-      } else {
-        setError("Connection failed. Is the server running?");
-      }
+      setError(authErrorMessage(err, "login"));
       setLoading(false);
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse: any) => {
+  const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.post(`${API_BASE}/auth/google`, {
-        token: credentialResponse.credential,
-      });
-      localStorage.setItem("token", res.data.access_token);
+      if (!credentialResponse.credential) {
+        setError("Google sign-in could not be verified.");
+        setLoading(false);
+        return;
+      }
+      const data = await authRequest("/auth/google", { token: credentialResponse.credential });
+      localStorage.setItem("token", requireAccessToken(data));
       setSuccess(true);
       setTimeout(() => { window.location.href = "/dashboard"; }, 900);
     } catch (err: unknown) {
-      setError("Google Login failed. Please try again.");
+      setError(authErrorMessage(err, "google"));
       setLoading(false);
     }
   };
@@ -792,6 +788,7 @@ export default function Login() {
             )}
           </button>
 
+          {GOOGLE_SIGN_IN_ENABLED && <>
           <div style={{ margin: "20px 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <div style={{ height: "1px", background: "rgba(255,255,255,0.1)", flex: 1 }} />
             <span style={{ margin: "0 10px", color: "rgba(255,255,255,0.3)", fontSize: "14px" }}>or continue with</span>
@@ -806,6 +803,7 @@ export default function Login() {
               shape="pill"
             />
           </div>
+          </>}
 
           {/* Security indicator */}
           <div className="security-row">

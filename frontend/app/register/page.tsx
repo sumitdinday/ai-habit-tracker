@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import axios from "axios";
-import API_BASE from "../config";
-import { GoogleLogin } from "@react-oauth/google";
+import { GOOGLE_SIGN_IN_ENABLED } from "../config";
+import { authRequest, requireAccessToken, requireRegistrationResult, authErrorMessage } from "../auth-client";
+import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 
 export default function Register() {
   const [username, setUsername] = useState("");
@@ -80,32 +80,30 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      await axios.post(`${API_BASE}/register`, { username, password });
+      requireRegistrationResult(await authRequest("/register", { username, password }));
       setSuccess(true);
       setTimeout(() => { window.location.href = "/login"; }, 1500);
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { detail?: string } } };
-      if (axiosErr.response?.data?.detail === "User already exists") {
-        setError("Username already taken. Try a different one.");
-      } else {
-        setError("Registration failed. Please try again.");
-      }
+      setError(authErrorMessage(err, "register"));
       setLoading(false);
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse: any) => {
+  const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.post(`${API_BASE}/auth/google`, {
-        token: credentialResponse.credential,
-      });
-      localStorage.setItem("token", res.data.access_token);
+      if (!credentialResponse.credential) {
+        setError("Google sign-in could not be verified.");
+        setLoading(false);
+        return;
+      }
+      const data = await authRequest("/auth/google", { token: credentialResponse.credential });
+      localStorage.setItem("token", requireAccessToken(data));
       setSuccess(true);
       setTimeout(() => { window.location.href = "/dashboard"; }, 900);
     } catch (err: unknown) {
-      setError("Google Registration failed. Please try again.");
+      setError(authErrorMessage(err, "google"));
       setLoading(false);
     }
   };
@@ -729,7 +727,8 @@ export default function Register() {
                 )}
               </button>
 
-              <div style={{ margin: "20px 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {GOOGLE_SIGN_IN_ENABLED && <>
+          <div style={{ margin: "20px 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <div style={{ height: "1px", background: "rgba(255,255,255,0.1)", flex: 1 }} />
                 <span style={{ margin: "0 10px", color: "rgba(255,255,255,0.3)", fontSize: "14px" }}>or continue with</span>
                 <div style={{ height: "1px", background: "rgba(255,255,255,0.1)", flex: 1 }} />
@@ -743,6 +742,7 @@ export default function Register() {
                   shape="pill"
                 />
               </div>
+          </>}
 
               <div className="footer">
                 Already have an account? <a href="/login">Sign in</a>

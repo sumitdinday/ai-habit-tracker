@@ -6,8 +6,10 @@ from datetime import datetime, timedelta
 from jose import JWTError, jwt
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from bson import ObjectId
+from pymongo.errors import PyMongoError
 from collections import defaultdict
 from google.oauth2 import id_token
+from google.auth.exceptions import TransportError
 from google.auth.transport import requests as google_requests
 # ✅ CREATE APP
 app = FastAPI()
@@ -144,13 +146,14 @@ def register(data: dict):
     username = data.get("username")
     password = data.get("password")
 
-    if not username or not password:
-        raise HTTPException(status_code=400, detail="Missing fields")
-
-    if users_collection.find_one({"username": username}):
-        raise HTTPException(status_code=400, detail="User already exists")
+    if not isinstance(username, str) or not username.strip() or not isinstance(password, str) or not password.strip():
+        raise HTTPException(status_code=400, detail="Missing or invalid username or password")
+    if len(password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=400, detail="Password must not exceed 72 UTF-8 bytes")
 
     try:
+        if users_collection.find_one({"username": username}):
+            raise HTTPException(status_code=400, detail="User already exists")
         users_collection.insert_one({
             "username": username,
             "password": hash_password(password),
@@ -163,9 +166,9 @@ def register(data: dict):
 
         return {"message": "User created successfully"}
 
-    except Exception as e:
-        print("🔥 REGISTER ERROR:", e)
-        raise HTTPException(status_code=500, detail="Database error")
+    except PyMongoError:
+        logger.warning("Registration database unavailable")
+        raise HTTPException(status_code=503, detail="Authentication service temporarily unavailable")
 
 
 # =========================
@@ -176,18 +179,25 @@ def login(data: dict):
     username = data.get("username")
     password = data.get("password")
 
-    if not username or not password:
-        raise HTTPException(status_code=400, detail="Missing username or password")
+    if not isinstance(username, str) or not username.strip() or not isinstance(password, str) or not password.strip():
+        raise HTTPException(status_code=400, detail="Missing or invalid username or password")
 
-    user = users_collection.find_one({"username": username})
+    try:
+        user = users_collection.find_one({"username": username})
+    except PyMongoError:
+        logger.warning("Login database unavailable")
+        raise HTTPException(status_code=503, detail="Authentication service temporarily unavailable")
 
-    if not user:
-        raise HTTPException(status_code=401, detail="User not found")
+    if not user or not isinstance(user.get("password"), str):
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+    try:
+        valid = verify_password(password, user["password"])
+    except (ValueError, TypeError):
+        valid = False
+    if not valid:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
 
-    if not verify_password(password, user["password"]):
-        raise HTTPException(status_code=401, detail="Wrong password")
-
-    token = create_access_token({"sub": username})
+    token = create_access_token({"sub": user["username"]})
 
     return {
         "access_token": token,
@@ -200,12 +210,13 @@ def login(data: dict):
 @app.post("/auth/google")
 def google_login(data: dict):
     token = data.get("token")
-    if not token:
+    if not isinstance(token, str) or not token.strip():
         raise HTTPException(status_code=400, detail="Missing Google token")
-    
+
     client_id = os.environ.get("GOOGLE_CLIENT_ID")
     if not client_id:
-        print("⚠️ Warning: GOOGLE_CLIENT_ID is not set on the server")
+        logger.warning("Google authentication is not configured")
+        raise HTTPException(status_code=503, detail="Google sign-in is temporarily unavailable")
         
     try:
         # Verify the token with Google
@@ -216,16 +227,18 @@ def google_login(data: dict):
         name = id_info.get("name")
         sub = id_info.get("sub") # Google's unique ID
         
-        if not email:
-            raise HTTPException(status_code=400, detail="Google token did not contain an email")
-            
-        # Treat email as username, or construct a username
-        username = email.split("@")[0]
-        
-        # Check if user exists
-        user = users_collection.find_one({ "$or": [{"email": email}, {"username": username}] })
-        
-        if not user:
+        if not isinstance(email, str) or "@" not in email or not sub or id_info.get("email_verified") is not True:
+            raise HTTPException(status_code=401, detail="Google account could not be verified")
+
+        # Reuse only an explicitly linked Google identity; do not infer ownership
+        # of an existing local account from the email's local part.
+        user = users_collection.find_one({"google_id": sub})
+        if user:
+            username = user["username"]
+        else:
+            username = email.split("@", 1)[0]
+            if users_collection.find_one({"$or": [{"email": email}, {"username": username}]}):
+                raise HTTPException(status_code=409, detail="An account with this username or email already exists. Sign in with its original method.")
             # Create a new user account linked to Google
             users_collection.insert_one({
                 "username": username,
@@ -249,9 +262,14 @@ def google_login(data: dict):
             "token_type": "bearer"
         }
         
-    except ValueError as e:
-        print("🔥 GOOGLE AUTH ERROR:", e)
-        raise HTTPException(status_code=401, detail=f"Invalid Google token")
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Invalid Google token")
+    except TransportError:
+        logger.warning("Google authentication provider unavailable")
+        raise HTTPException(status_code=503, detail="Google sign-in is temporarily unavailable")
+    except PyMongoError:
+        logger.warning("Google authentication database unavailable")
+        raise HTTPException(status_code=503, detail="Authentication service temporarily unavailable")
 
 # =========================
 # 🧠 ANALYZE (WITH SCORE + TIMESTAMP)

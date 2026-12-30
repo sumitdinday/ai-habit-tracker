@@ -35,17 +35,18 @@ The backend uses the `habit_tracker` database. Change `MONGO_URL` to your own da
 
 Open [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs) for the interactive API documentation.
 
-### Dashboard streak regression tests
+### Authentication and dashboard regression tests
 
 From the backend directory with the virtual environment active:
 
 ```bash
-pip install httpx requests
+pip install -r requirements-test.txt
 python -m unittest discover -s tests -v
 ```
 
-These tests send requests to the actual dashboard route using synthetic logs
-and mocked external services; no running MongoDB or AI API key is required.
+Tests exercise registration, login, JWT-protected dashboard access, wrong credentials,
+missing Google configuration and database failures using synthetic accounts, an
+in-memory test database and mocked external services; no live MongoDB is required.
 The study streak counts distinct consecutive study dates, remains active
 when the most recent qualifying day is yesterday, and resets after a missed day.
 
@@ -55,11 +56,13 @@ In a separate terminal, from the repository root:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000). The frontend defaults to `http://127.0.0.1:8001` for the backend. To use another backend URL, set `NEXT_PUBLIC_API_URL` in the frontend environment.
+Visit [http://localhost:3000](http://localhost:3000). The development frontend defaults to `http://127.0.0.1:8001`. For production, set `NEXT_PUBLIC_API_URL` to the live, HTTPS backend URL before building; production must not point to users' localhost. Google sign-in also requires a matching `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and backend `GOOGLE_CLIENT_ID`. If login reports an unavailable service, check the backend root URL first and restore its existing deployment and database connection before redeploying the frontend.
+
+To run frontend authentication regression checks, run `npm run test:auth` from `frontend`.
 
 ## API overview
 

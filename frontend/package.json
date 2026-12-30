@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:auth": "tsc --module commonjs --moduleResolution node --target es2022 --skipLibCheck --esModuleInterop --outDir .auth-test-build app/auth-client.ts app/config.ts && node --test tests/auth-client.test.cjs"
   },
   "dependencies": {
     "axios": "^1.14.0",

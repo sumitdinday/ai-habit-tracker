@@ -14,7 +14,7 @@ if not MONGO_URL:
     print("⚠️ WARNING: No MongoDB URL found in environment variables! Falling back to localhost.")
     MONGO_URL = "mongodb://localhost:27017"
 
-client = MongoClient(MONGO_URL)
+client = MongoClient(MONGO_URL, serverSelectionTimeoutMS=5000, connectTimeoutMS=5000)
 db = client["habit_tracker"]
 collection = db["entries"]
 users_collection = db["users"]
